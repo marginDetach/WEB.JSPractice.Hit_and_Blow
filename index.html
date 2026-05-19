@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hit & Blow</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        h1 {
+            font-size: 36px;
+        }
+
+        input {
+            width: 160px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        button {
+            font-size: 22px;
+            margin-left: 10px;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 26px;
+        }
+
+        #count {
+            margin-top: 15px;
+            font-size: 22px;
+        }
+
+        #rules {
+            margin-top: 30px;
+            text-align: left;
+            display: inline-block;
+        }
+    </style>
+
+    <script>
+        let answer;
+        let trial = 0;
+
+        function getDigit(num, pos) {
+            return Math.floor(num / Math.pow(10, 3 - pos)) % 10;
+        }
+
+        function hasZero(num) {
+            for (let i = 0; i < 4; i++) {
+                if (getDigit(num, i) === 0) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        function hasSameNumber(num) {
+            for (let i = 0; i < 4; i++) {
+                for (let j = i + 1; j < 4; j++) {
+                    if (getDigit(num, i) === getDigit(num, j)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        function makeAnswer() {
+            /*
+            let arr = [];
+            while (arr.length < 4) {
+                let r = Math.floor(Math.random() * 9) + 1;
+                if (!arr.includes(r)) {
+                    arr.push(r);
+                }
+            }
+            return arr[0] * 1000 + arr[1] * 100 + arr[2] * 10 + arr[3];
+            */
+
+            let num;
+
+            do {
+                num = Math.floor(Math.random() * 9000) + 1000;
+            } while (hasZero(num) || hasSameNumber(num));
+
+            return num;
+        }
+
+        function checkInput(value) {
+
+            if (value.length !== 4) {
+                return "4桁の数字を入力してください";
+            }
+
+            let num = Number(value);
+
+            if (isNaN(num)) {
+                return "数字を入力してください";
+            }
+
+            if (hasZero(num)) {
+                return "1〜9の数字を入力してください";
+            }
+
+            if (hasSameNumber(num)) {
+                return "同じ数字は使えません";
+            }
+
+            return "";
+        }
+
+        function judge() {
+
+            let value = document.getElementById("guess").value;
+
+            let error = checkInput(value);
+
+            if (error !== "") {
+                document.getElementById("result").innerHTML = error;
+                return;
+            }
+
+            let guess = Number(value);
+
+            /*
+            let guessStr = String(guess);
+            let ansStr = String(answer);
+            let hit = 0;
+            let blow = 0;
+
+            for (let i = 0; i < 4; i++) {
+                if (guessStr[i] === ansStr[i]) {
+                    hit++;
+                } else if (ansStr.includes(guessStr[i])) {
+                    blow++;
+                }
+            }
+            */
+
+            let hit = 0;
+            let blow = 0;
+
+            for (let i = 0; i < 4; i++) {
+
+                let g = getDigit(guess, i);
+
+                let a = getDigit(answer, i);
+
+                if (g === a) {
+
+                    hit++;
+
+                } else {
+
+                    for (let j = 0; j < 4; j++) {
+
+                        if (g === getDigit(answer, j)) {
+
+                            blow++;
+
+                            break;
+                        }
+                    }
+                }
+            }
+
+            trial++;
+
+            if (hit === 4) {
+
+                document.getElementById("result").innerHTML =
+                    "4 Hit! congratulations!";
+
+                document.getElementById("count").innerHTML =
+                    "試行回数：" + trial;
+
+                document.getElementById("btn").style.display = "none";
+
+            } else if (hit === 0 && blow === 0) {
+
+                document.getElementById("result").innerHTML =
+                    "No hit no blow";
+
+                document.getElementById("count").innerHTML =
+                    "試行回数：" + trial;
+
+            } else {
+
+                document.getElementById("result").innerHTML =
+                    hit + " Hit! " + blow + " Blow";
+
+                document.getElementById("count").innerHTML =
+                    "試行回数：" + trial;
+            }
+        }
+
+        window.onload = function () {
+
+            answer = makeAnswer();
+
+            console.log(answer);
+
+            document.getElementById("btn").onclick = judge;
+        }
+    </script>
+
+</head>
+
+<body>
+
+    <h1>Hit & Blow</h1>
+
+    <input type="text" id="guess" maxlength="4">
+
+    <button id="btn">決定</button>
+
+    <div id="result"></div>
+
+    <div id="count"></div>
+
+    <div id="rules">
+        <p>ルール</p>
+        <ul>
+            <li>隠された4桁の数字を当てる</li>
+            <li>数字は1〜9を使用（重複なし）</li>
+            <li>Hit: 数字と位置が合っている</li>
+            <li>Blow: 数字は合っているが位置が違う</li>
+        </ul>
+    </div>
+
+</body>
+
+</html>
